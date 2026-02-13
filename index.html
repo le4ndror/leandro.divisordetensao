@@ -1,0 +1,407 @@
+<!DOCTYPE html>
+<html lang="pt-br">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Sistema Divisores de Tensão e Corrente - IF</title>
+
+<style>
+@import url('https://fonts.googleapis.com/css2?family=Poppins:wght@300;400;600;700&display=swap');
+
+*{
+    box-sizing:border-box;
+}
+
+body{
+    margin:0;
+    font-family:'Poppins', sans-serif;
+    /* VOLTOU PARA O VERDE */
+    background:linear-gradient(135deg,#0f5132,#198754,#20c997);
+    min-height:100vh;
+    display:flex;
+    align-items:center;
+    justify-content:center;
+}
+
+.container{
+    width:100%;
+    max-width:900px;
+    padding:20px;
+}
+
+.card{
+    background:rgba(255,255,255,0.15);
+    backdrop-filter:blur(15px);
+    border-radius:20px;
+    padding:40px;
+    box-shadow:0 20px 50px rgba(0,0,0,0.25);
+    border:1px solid rgba(255,255,255,0.2);
+    animation:fadeIn 0.6s ease-in-out;
+}
+
+@keyframes fadeIn{
+    from{opacity:0; transform:translateY(20px);}
+    to{opacity:1; transform:translateY(0);}
+}
+
+h1{
+    text-align:center;
+    color:white;
+    font-weight:700;
+    margin-bottom:25px;
+    letter-spacing:1px;
+    font-size: 1.8rem;
+}
+
+button, input{
+    width:100%;
+    padding:14px;
+    margin:10px 0;
+    font-size:15px;
+    border-radius:12px;
+    border:none;
+    outline:none;
+    transition:0.3s;
+}
+
+input{
+    background:rgba(255,255,255,0.9);
+    font-weight:500;
+}
+
+input:focus{
+    transform:scale(1.02);
+    /* Sombra Verde */
+    box-shadow:0 0 0 3px rgba(25,135,84,0.3);
+}
+
+button{
+    /* Botão Verde */
+    background:linear-gradient(135deg,#198754,#157347);
+    color:white;
+    font-weight:600;
+    cursor:pointer;
+    box-shadow:0 8px 20px rgba(0,0,0,0.2);
+}
+
+button:hover{
+    transform:translateY(-3px);
+    box-shadow:0 12px 25px rgba(0,0,0,0.3);
+}
+
+button:active{
+    transform:scale(0.97);
+}
+
+.tela{ display:none; }
+.ativa{ display:block; }
+
+.registro{
+    background:white;
+    padding:18px;
+    margin:15px 0;
+    border-radius:15px;
+    box-shadow:0 10px 25px rgba(0,0,0,0.15);
+    font-size:14px;
+    line-height:1.6;
+    transition:0.3s;
+}
+
+.registro:hover{
+    transform:translateY(-3px);
+}
+
+.registro strong{
+    color:#198754; /* Texto Verde */
+}
+
+.registro button{
+    margin-top:8px;
+}
+
+.status-ok{ color:#198754; font-weight:600; }
+.status-erro{ color:#dc3545; font-weight:600; }
+
+@media(max-width:600px){
+    .card{ padding:25px; }
+    h1 { font-size: 1.5rem; }
+}
+</style>
+</head>
+<body>
+
+<div class="container">
+<div class="card">
+
+<div id="inicio" class="tela ativa">
+    <h1>⚡ Sistema Divisores</h1>
+    <button onclick="mostrarTela('loginProfessor')">👨‍🏫 Área do Professor</button>
+    <button onclick="mostrarTela('loginGrupo')">👥 Área do Grupo</button>
+</div>
+
+<div id="loginProfessor" class="tela">
+    <h1>👨‍🏫 Professor</h1>
+    <input type="password" id="senhaProfessor" placeholder="Digite a senha de acesso">
+    <button onclick="entrarProfessor()">Entrar</button>
+    <button onclick="mostrarTela('inicio')">Voltar</button>
+</div>
+
+<div id="menuProfessor" class="tela">
+    <h1>📊 Escolher Tipo</h1>
+    <button onclick="mostrarRegistros('Tensao')">Ver Divisor de Tensão</button>
+    <button onclick="mostrarRegistros('Corrente')">Ver Divisor de Corrente</button>
+    <button onclick="mostrarTela('loginProfessor')">Voltar</button>
+</div>
+
+<div id="listaProfessor" class="tela">
+    <h1>📋 Registros de Alunos</h1>
+    <div id="listaRegistros"></div>
+    <button onclick="mostrarTela('menuProfessor')">Voltar</button>
+</div>
+
+<div id="loginGrupo" class="tela">
+    <h1>👥 Login do Grupo</h1>
+    <input type="text" id="nomeGrupo" placeholder="Nome do Grupo">
+    <input type="password" id="senhaGrupo" placeholder="Crie ou digite sua senha">
+    <button onclick="entrarGrupo()">Entrar</button>
+    <button onclick="mostrarTela('inicio')">Voltar</button>
+</div>
+
+<div id="escolhaGrupo" class="tela">
+    <h1>🔢 O que deseja calcular?</h1>
+    <button onclick="abrirCalculo('Tensao')">Divisor de Tensão</button>
+    <button onclick="abrirCalculo('Corrente')">Divisor de Corrente</button>
+    <button onclick="mostrarResultadosGrupo()">Ver Minhas Notas</button>
+    <button onclick="mostrarTela('loginGrupo')">Sair</button>
+</div>
+
+<div id="areaGrupo" class="tela">
+    <h1 id="tituloCalculo"></h1>
+    <p style="color:white; text-align:center; margin-bottom:15px; font-size:0.9rem" id="descCalculo"></p>
+    
+    <input type="number" id="valorFonte" placeholder="Fonte Total">
+    <input type="number" id="valorR1" placeholder="Resistor R1 (Ohms)">
+    <input type="number" id="valorR2" placeholder="Resistor R2 (Ohms)">
+    
+    <div style="height:1px; background:rgba(255,255,255,0.3); margin:15px 0;"></div>
+    
+    <input type="number" id="respostaGrupo" placeholder="Digite sua resposta final">
+    <button onclick="salvarCalculo()">Enviar Resposta</button>
+    <button onclick="mostrarTela('escolhaGrupo')">Voltar</button>
+</div>
+
+<div id="resultadoGrupo" class="tela">
+    <h1>📈 Minhas Notas</h1>
+    <div id="listaGrupo"></div>
+    <button onclick="mostrarTela('escolhaGrupo')">Voltar</button>
+</div>
+
+</div>
+</div>
+
+<script>
+
+// --- LÓGICA DO SISTEMA ---
+
+let grupoAtual = "";
+let tipoAtual = "";
+
+// Gerenciamento de Telas
+function mostrarTela(id){
+    document.querySelectorAll(".tela").forEach(t=>t.classList.remove("ativa"));
+    document.getElementById(id).classList.add("ativa");
+}
+
+// 1. Área do Professor
+function entrarProfessor(){
+    const senhaDigitada = document.getElementById("senhaProfessor").value;
+    
+    // btoa() converte texto para Base64. 
+    // "ZWxldHJvaWY=" é "eletroif" codificado.
+    // Assim, quem ler o código não vê a senha escrita explicitamente.
+    if(btoa(senhaDigitada) === "ZWxldHJvaWY="){
+        mostrarTela("menuProfessor");
+    } else {
+        alert("Senha incorreta!");
+    }
+}
+
+function mostrarRegistros(tipo){
+    let registros = JSON.parse(localStorage.getItem("registrosDivisor")) || [];
+    let lista = document.getElementById("listaRegistros");
+    lista.innerHTML = "";
+    
+    let filtrados = registros.filter(r => r.tipo === tipo);
+
+    if(filtrados.length === 0){
+        lista.innerHTML = "<p style='color:white; text-align:center'>Nenhum registro encontrado.</p>";
+    }
+
+    filtrados.forEach((r, index) => {
+        // Encontrar o índice original para deletar corretamente
+        let indexReal = registros.indexOf(r);
+        
+        // Margem de erro de 5% para aceitar a resposta
+        let margem = r.respostaCorreta * 0.05;
+        let acertou = Math.abs(r.respostaGrupo - r.respostaCorreta) <= margem;
+
+        lista.innerHTML += `
+        <div class="registro">
+            <strong>Grupo:</strong> ${r.grupo}<br>
+            <strong>Dados:</strong> Fonte=${r.fonte}, R1=${r.r1}, R2=${r.r2}<br>
+            <strong>Resp. Aluno:</strong> ${r.respostaGrupo}<br>
+            <strong>Gabarito:</strong> ${r.respostaCorreta}<br>
+            <strong>Status:</strong> <span class="${acertou ? 'status-ok':'status-erro'}">
+                ${acertou ? "✔ Acertou" : "✖ Errou"}
+            </span><br>
+            
+            ${!r.divulgado ? 
+                `<button onclick="divulgarNota(${indexReal})">📢 Divulgar Nota</button>` : 
+                `<strong style="color:green; display:block; margin-top:5px">Nota Divulgada</strong>`
+            }
+            
+            <button onclick="apagarRegistro(${indexReal}, '${tipo}')" style="background:#dc3545">🗑 Apagar</button>
+        </div>`;
+    });
+
+    mostrarTela("listaProfessor");
+}
+
+function divulgarNota(index){
+    let registros = JSON.parse(localStorage.getItem("registrosDivisor")) || [];
+    registros[index].divulgado = true;
+    localStorage.setItem("registrosDivisor", JSON.stringify(registros));
+    alert("Nota liberada para o grupo!");
+    mostrarRegistros(registros[index].tipo);
+}
+
+function apagarRegistro(index, tipoAnterior){
+    if(confirm("Deseja apagar este registro?")){
+        let registros = JSON.parse(localStorage.getItem("registrosDivisor")) || [];
+        registros.splice(index, 1);
+        localStorage.setItem("registrosDivisor", JSON.stringify(registros));
+        mostrarRegistros(tipoAnterior);
+    }
+}
+
+// 2. Área do Grupo
+function entrarGrupo(){
+    let nome = document.getElementById("nomeGrupo").value.trim();
+    let senha = document.getElementById("senhaGrupo").value;
+
+    if(nome === "" || senha === "") return alert("Preencha tudo!");
+
+    let grupos = JSON.parse(localStorage.getItem("gruposDivisor")) || {};
+
+    if(!grupos[nome]){
+        grupos[nome] = senha; // Cria novo grupo
+        localStorage.setItem("gruposDivisor", JSON.stringify(grupos));
+    } else if(grupos[nome] !== senha){
+        return alert("Senha incorreta para este grupo!");
+    }
+
+    grupoAtual = nome;
+    mostrarTela("escolhaGrupo");
+}
+
+function abrirCalculo(tipo){
+    tipoAtual = tipo;
+    
+    // Limpar campos
+    document.getElementById("valorFonte").value = "";
+    document.getElementById("valorR1").value = "";
+    document.getElementById("valorR2").value = "";
+    document.getElementById("respostaGrupo").value = "";
+
+    const elTitulo = document.getElementById("tituloCalculo");
+    const elDesc = document.getElementById("descCalculo");
+    const inpFonte = document.getElementById("valorFonte");
+
+    if(tipo === 'Tensao'){
+        elTitulo.innerText = "Divisor de Tensão";
+        elDesc.innerText = "Circuito Série: Calcule a Tensão sobre o Resistor R2";
+        inpFonte.placeholder = "Tensão da Fonte (V)";
+    } else {
+        elTitulo.innerText = "Divisor de Corrente";
+        elDesc.innerText = "Circuito Paralelo: Calcule a Corrente passando pelo Resistor R1";
+        inpFonte.placeholder = "Corrente Total (A)";
+    }
+    
+    mostrarTela("areaGrupo");
+}
+
+function salvarCalculo(){
+    let fonte = Number(document.getElementById("valorFonte").value);
+    let r1 = Number(document.getElementById("valorR1").value);
+    let r2 = Number(document.getElementById("valorR2").value);
+    let respAluno = Number(document.getElementById("respostaGrupo").value);
+
+    if(!fonte || !r1 || !r2 || document.getElementById("respostaGrupo").value === ""){
+        return alert("Preencha todos os campos numéricos!");
+    }
+
+    let gabarito = 0;
+
+    if(tipoAtual === 'Tensao'){
+        // Fórmula Divisor de Tensão (Vout em R2): V * (R2 / (R1 + R2))
+        gabarito = fonte * (r2 / (r1 + r2));
+    } else {
+        // Fórmula Divisor de Corrente (I em R1): I_total * (R2 / (R1 + R2))
+        // Nota: Para achar a corrente em R1, usamos R2 no numerador
+        gabarito = fonte * (r2 / (r1 + r2));
+    }
+
+    // Arredondar para 2 casas decimais
+    gabarito = parseFloat(gabarito.toFixed(2));
+
+    let registros = JSON.parse(localStorage.getItem("registrosDivisor")) || [];
+
+    registros.push({
+        grupo: grupoAtual,
+        tipo: tipoAtual,
+        fonte: fonte,
+        r1: r1,
+        r2: r2,
+        respostaGrupo: respAluno,
+        respostaCorreta: gabarito,
+        divulgado: false
+    });
+
+    localStorage.setItem("registrosDivisor", JSON.stringify(registros));
+    alert("Resposta enviada ao professor!");
+    mostrarTela("escolhaGrupo");
+}
+
+function mostrarResultadosGrupo(){
+    let registros = JSON.parse(localStorage.getItem("registrosDivisor")) || [];
+    let lista = document.getElementById("listaGrupo");
+    lista.innerHTML = "";
+    let achou = false;
+
+    registros.forEach(r => {
+        if(r.grupo === grupoAtual && r.divulgado){
+            achou = true;
+            // Verifica acerto com margem pequena
+            let margem = r.respostaCorreta * 0.05;
+            let acertou = Math.abs(r.respostaGrupo - r.respostaCorreta) <= margem;
+
+            lista.innerHTML += `
+            <div class="registro">
+                <strong>Tipo:</strong> ${r.tipo}<br>
+                <strong>Seu cálculo:</strong> ${r.respostaGrupo}<br>
+                <strong>Correta:</strong> ${r.respostaCorreta}<br>
+                <strong>Status:</strong> <span class="${acertou ? 'status-ok':'status-erro'}">
+                    ${acertou ? "✔ Correto" : "✖ Incorreto"}
+                </span>
+            </div>`;
+        }
+    });
+
+    if(!achou) lista.innerHTML = "<p style='color:white; text-align:center'>Nenhuma nota liberada ainda.</p>";
+    mostrarTela("resultadoGrupo");
+}
+
+</script>
+
+</body>
+</html>
